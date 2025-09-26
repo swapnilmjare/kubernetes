@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kindnet
+  namespace: kube-system
+  labels:
+    app: kindnet
+spec:
+  selector:
+    matchLabels:
+      app: kindnet
+  template:
+    metadata:
+      labels:
+        app: kindnet
+    spec:
+      hostNetwork: true
+      containers:
+      - name: kindnet
+        image: kindest/node:v1.31.2
+        command:
+        - /kindnet
+        env:
+        - name: POD_CIDR
+          value: "10.244.0.0/16"  # <-- Set your cluster pod CIDR here
+        securityContext:
+          privileged: true
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: node-role.kubernetes.io/master
+        operator: Exists
+        effect: NoSchedule

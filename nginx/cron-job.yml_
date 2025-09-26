@@ -1,0 +1,35 @@
+kind: CronJob
+apiVersion: batch/v1
+metadata:
+  name: min-bkp
+  namespace: nginx
+
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        name: min-bkp
+        labels: 
+        app: min-bkp
+
+      spec:
+        containers:
+          - name: bkp-container
+            image: busybox
+            command: ["sh", "-c", "echo backup started && mkdir -p /BKP && mkdir /demo-data && cp -pr /demo-date /BKP && echo Bkp completed"]
+          volumeMounts: 
+           - name: data-volume
+            mountPath: /demo-data
+            - name: bkp-volume
+              mountPath: /BKP
+              restartPolicy: OnFailure
+             volumes:
+              - name: data-volume
+                hostPath:
+                path: /demo-data
+                type: DirectoryCreate
+              - name: bkp-volume
+                hostPath:
+                path: /BKP
+                type: DirectoryCreate
